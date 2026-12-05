@@ -1,0 +1,35 @@
+KISS ist ein schlanker Android-Launcher, der seitenweise App-Symbole durch eine einzige Suchleiste ersetzt.
+Öffne Apps, rufe Kontakte an und suche im Web, indem du ein paar Buchstaben tippst. KISS lernt, was du nutzt, und zeigt deine meistgenutzten Ergebnisse ganz oben.
+
+<b>Klein und schnell</b>
+KISS ist etwa 2 MB groß und braucht kaum Arbeitsspeicher oder Akku. Es erweckt alte und günstige Handys wieder zum Leben und hält neue schnell.
+
+<b>Datenschutz von Grund auf</b>
+KISS hat keine Internetberechtigung: Er kann nicht online gehen, und deine Daten verlassen nie dein Gerät. Keine Werbung, kein Tracking, kein Konto, nichts zu bezahlen.
+
+<b>Alles mit wenigen Buchstaben finden</b>
+• Unscharfe Suche: „ff“ findet Firefox
+• Apps, Kontakte, App-Verknüpfungen und Geräteeinstellungen in einer Liste
+• Kontakte direkt aus den Suchergebnissen anrufen
+• Integrierter Taschenrechner und Websuche mit der Suchmaschine deiner Wahl
+• Vergib Stichworte und benenne Apps um, damit du sie auf deine Art findest
+
+<b>Weniger scrollen, mehr erledigen</b>
+Dein Startbildschirm zeigt dein Hintergrundbild und deine Widgets, keine Wand aus Symbolen. Es gibt nichts zu durchstöbern: Du öffnest, was du suchst, und legst das Handy wieder weg.
+
+<b>Minimalistisch, ganz nach deinem Geschmack</b>
+• Favoritenleiste und Verlauf, sortiert nach deinem Nutzungsverhalten
+• Gesten und zweimaliges Tippen zum Sperren
+• Helle, dunkle, transparente und AMOLED-Designs, eigene Farben, Icon-Packs
+• Blende Apps aus, die du nie nutzt
+• Einfach mit einer Hand bedienbar
+
+<b>Gib ihm eine Woche</b>
+KISS ist kein Raster aus App-Symbolen und fühlt sich anfangs anders an. Bleib dran: 93% der Leute, die KISS eine Woche lang nutzen, verwenden ihn drei Jahre später immer noch.
+„Seine größte Stärke ist die leistungsstarke Suchfunktion.“ (How-To Geek)
+
+KISS ist freie Software (GPLv3+): Alle dürfen sie nutzen, untersuchen, verändern und teilen.
+<a href="https://github.com/Neamar/KISS">Quellcode auf GitHub</a>
+<a href="https://help.kisslauncher.com">Hilfe, Tipps und Beispiel-Setups (Englisch)</a>
+
+Diese App nutzt die Android-Bedienungshilfen (Accessibility API) nur für die optionale Funktion „Zweimaliges Tippen zum Sperren“. Dabei werden keine Daten abgerufen oder gespeichert.

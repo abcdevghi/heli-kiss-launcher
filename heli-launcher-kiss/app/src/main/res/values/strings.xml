@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">KISS launcher</string>
+    <string name="app_name">KISS+ launcher</string>
     <string name="activity_setting">KISS settings</string>
     <string name="ui_search_hint">Search apps, contacts, …</string>
     <string name="settings_search_hint">Search settings</string>
@@ -397,32 +397,8 @@
     <string name="gestures_hint">Gestures only work with Minimalistic UI, on empty areas of the home screen. Turn on Minimalistic UI in Home screen settings to configure them.</string>
     <string name="backup_restore_summary">Export or import your settings and tags</string>
     <string name="system_summary">Default launcher, root mode, restart KISS</string>
-    <string name="title_animations">Animations &amp; effects</string>
-    <string name="animations_summary">Curved arc, depth scaling, sway bounce, Open Sesame, curved swipe menu, …</string>
-    <string name="pref_category_motion_effects">Motion &amp; effects</string>
-    <string name="pref_category_wallpaper_blur">Wallpaper blur &amp; contrast</string>
-    <string name="carousel_arc_title">Curved arc layout</string>
-    <string name="carousel_arc_summary">Arrange list rows along a subtle circular arc instead of a flat column</string>
-    <string name="carousel_depth_effects_title">Distance shrink &amp; fade</string>
-    <string name="carousel_depth_effects_summary">Scale down and dim outer rows and animate touch press feedback</string>
-    <string name="tilt_sway_overshoot_title">Tilt sway &amp; overshoot</string>
-    <string name="tilt_sway_overshoot_summary">Tilt rows smoothly with scroll momentum and add elastic edge bounce</string>
-    <string name="tactile_scroll_snapping_title">Tactile scroll snapping</string>
-    <string name="tactile_scroll_snapping_summary">Add notch haptics and gentle alignment when scrolling ends</string>
-    <string name="launch_entrance_anim_title">Entrance &amp; exit slide &amp; fade</string>
-    <string name="launch_entrance_anim_summary">Staggered outward-from-center slide &amp; fade when opening or dismissing</string>
-    <string name="open_sesame_title">Open Sesame launch</string>
-    <string name="open_sesame_summary">Expand the tapped app or shortcut card to fill the screen on launch</string>
-    <string name="curved_context_menu_title">Curved swipe context menu</string>
-    <string name="curved_context_menu_summary">Swipe left or long-press for floating bow-arc action buttons</string>
-    <string name="swipe_to_dismiss_title">Swipe to remove from history</string>
-    <string name="swipe_to_dismiss_summary">Swipe history entries right to dismiss with smooth row reflow</string>
-    <string name="show_scrollbar_title">Draggable scrollbar</string>
-    <string name="show_scrollbar_summary">Show a dynamic auto-hiding position pill on the right edge</string>
     <string name="wallpaper_blur_title">Wallpaper blur</string>
     <string name="wallpaper_blur_summary">Apply cross-window or Dual Kawase blur behind transparent themes</string>
     <string name="wallpaper_dim_overlay_title">Dark wallpaper overlay</string>
     <string name="wallpaper_dim_overlay_summary">Subtle dark tint over the wallpaper for stronger text contrast</string>
-    <string name="cd_exit_menu">Close menu</string>
-    <string name="menu_more_options">More options</string>
 </resources>

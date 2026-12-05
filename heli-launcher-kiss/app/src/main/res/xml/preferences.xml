@@ -7,11 +7,6 @@
         app:summary="@string/user_interface_summary"
         app:title="@string/title_appearance" />
     <Preference
-        app:fragment="fr.neamar.kiss.settings.AnimationsSettingsFragment"
-        app:key="animations"
-        app:summary="@string/animations_summary"
-        app:title="@string/title_animations" />
-    <Preference
         app:fragment="fr.neamar.kiss.settings.HomeScreenSettingsFragment"
         app:key="home-screen"
         app:summary="@string/home_screen_summary"

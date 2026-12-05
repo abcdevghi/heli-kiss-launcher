@@ -38,11 +38,15 @@ import androidx.annotation.StyleableRes;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
 import java.lang.ref.WeakReference;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import fr.neamar.kiss.MainActivity;
 import fr.neamar.kiss.R;
@@ -107,7 +111,11 @@ public class InterfaceTweaks extends Forwarder {
             act.getTheme().applyStyle(R.style.OverlayResultSizeNoIcons, true);
         }
 
-        applySystemBarInsets(act.getWindow().getDecorView());
+        if (act instanceof MainActivity && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            applyMainSystemBarInsets(act);
+        } else {
+            applySystemBarInsets(act.getWindow().getDecorView());
+        }
     }
 
     public static void applySettingsTheme(Activity act, SharedPreferences prefs) {
@@ -155,6 +163,19 @@ public class InterfaceTweaks extends Forwarder {
         return prefs.getString("theme", "transparent");
     }
 
+    private static void applyMainSystemBarInsets(Activity act) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Window window = act.getWindow();
+            if (window != null) {
+                WindowCompat.setDecorFitsSystemWindows(window, false);
+                View decorView = window.getDecorView();
+                InsetsPadding insetsPadding = new InsetsPadding(decorView, decorView);
+                ViewCompat.setOnApplyWindowInsetsListener(decorView, insetsPadding);
+                ViewCompat.setWindowInsetsAnimationCallback(decorView, insetsPadding);
+            }
+        }
+    }
+
     private static void applySystemBarInsets(View view) {
         applySystemBarInsets(view, view);
     }
@@ -165,12 +186,90 @@ public class InterfaceTweaks extends Forwarder {
      */
     public static void applySystemBarInsets(View view, View topView) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
-                v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
-                topView.setPadding(topView.getPaddingLeft(), systemBars.top, topView.getPaddingRight(), topView.getPaddingBottom());
-                return WindowInsetsCompat.CONSUMED;
-            });
+            InsetsPadding insetsPadding = new InsetsPadding(view, topView);
+            ViewCompat.setOnApplyWindowInsetsListener(view, insetsPadding);
+            ViewCompat.setWindowInsetsAnimationCallback(view, insetsPadding);
+        }
+    }
+
+    /**
+     * Applies the system bars and keyboard insets as padding, following the keyboard precisely on every frame
+     * while it slides in or out instead of jumping to its final position when the animation starts.
+     */
+    private static class InsetsPadding extends WindowInsetsAnimationCompat.Callback implements androidx.core.view.OnApplyWindowInsetsListener {
+        private static final int TYPES = WindowInsetsCompat.Type.systemBars()
+                | WindowInsetsCompat.Type.displayCutout()
+                | WindowInsetsCompat.Type.ime();
+        private final View view;
+        private final View topView;
+        private final Set<WindowInsetsAnimationCompat> activeImeAnimations = new HashSet<>();
+
+        InsetsPadding(View view, View topView) {
+            super(DISPATCH_MODE_STOP);
+            this.view = view;
+            this.topView = topView;
+        }
+
+        private static void applyPaddingIfChanged(View target, int left, int top, int right, int bottom) {
+            if (target.getPaddingLeft() != left
+                    || target.getPaddingTop() != top
+                    || target.getPaddingRight() != right
+                    || target.getPaddingBottom() != bottom) {
+                target.setPadding(left, top, right, bottom);
+            }
+        }
+
+        @NonNull
+        @Override
+        public WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
+            Insets systemAndIme = insets.getInsets(TYPES);
+            int bottom = activeImeAnimations.isEmpty() ? systemAndIme.bottom : v.getPaddingBottom();
+            if (topView == v) {
+                applyPaddingIfChanged(v, systemAndIme.left, systemAndIme.top, systemAndIme.right, bottom);
+            } else {
+                applyPaddingIfChanged(v, systemAndIme.left, 0, systemAndIme.right, bottom);
+                applyPaddingIfChanged(topView, topView.getPaddingLeft(), systemAndIme.top, topView.getPaddingRight(), topView.getPaddingBottom());
+            }
+            return WindowInsetsCompat.CONSUMED;
+        }
+
+        @Override
+        public void onPrepare(@NonNull WindowInsetsAnimationCompat animation) {
+            if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0) {
+                activeImeAnimations.add(animation);
+            }
+        }
+
+        @NonNull
+        @Override
+        public WindowInsetsCompat onProgress(@NonNull WindowInsetsCompat insets, @NonNull List<WindowInsetsAnimationCompat> runningAnimations) {
+            boolean imeRunning = false;
+            for (WindowInsetsAnimationCompat anim : runningAnimations) {
+                if ((anim.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0) {
+                    imeRunning = true;
+                    break;
+                }
+            }
+            if (imeRunning || !activeImeAnimations.isEmpty()) {
+                Insets systemAndIme = insets.getInsets(TYPES);
+                applyPaddingIfChanged(view, systemAndIme.left, view.getPaddingTop(), systemAndIme.right, systemAndIme.bottom);
+            }
+            return insets;
+        }
+
+        @Override
+        public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
+            if ((animation.getTypeMask() & WindowInsetsCompat.Type.ime()) != 0) {
+                activeImeAnimations.remove(animation);
+                if (activeImeAnimations.isEmpty()) {
+                    WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(view);
+                    if (rootInsets != null) {
+                        onApplyWindowInsets(view, rootInsets);
+                    } else {
+                        ViewCompat.requestApplyInsets(view);
+                    }
+                }
+            }
         }
     }
 
@@ -212,10 +311,12 @@ public class InterfaceTweaks extends Forwarder {
         Drawable divider = mainActivity.list.getDivider();
         if (divider != null) {
             TypedArray a = mainActivity.obtainStyledAttributes(new int[]{R.attr.resultIconSize});
-            int iconSize = a.getDimensionPixelSize(0, 0);
+            int inset = a.getDimensionPixelSize(0, 0) + mainActivity.getResources().getDimensionPixelSize(R.dimen.result_separator_margin);
             a.recycle();
             int dividerHeight = mainActivity.list.getDividerHeight();
-            mainActivity.list.setDivider(new InsetDrawable(divider, iconSize, 0, 0, 0));
+            // The icon slot is on the right in RTL layouts
+            boolean rtl = mainActivity.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            mainActivity.list.setDivider(new InsetDrawable(divider, rtl ? 0 : inset, 0, rtl ? inset : 0, 0));
             mainActivity.list.setDividerHeight(dividerHeight);
         }
 

@@ -31,7 +31,6 @@ public class SettingsFragment extends BaseSettingsFragment {
     static {
         PREFERENCES_XML.put(R.xml.preferences, SettingsFragment.class);
         PREFERENCES_XML.put(R.xml.preferences_appearance, AppearanceSettingsFragment.class);
-        PREFERENCES_XML.put(R.xml.preferences_animations, AnimationsSettingsFragment.class);
         PREFERENCES_XML.put(R.xml.preferences_home, HomeScreenSettingsFragment.class);
         PREFERENCES_XML.put(R.xml.preferences_home_wallpaper, WallpaperSettingsFragment.class);
         PREFERENCES_XML.put(R.xml.preferences_search_bar, SearchBarSettingsFragment.class);

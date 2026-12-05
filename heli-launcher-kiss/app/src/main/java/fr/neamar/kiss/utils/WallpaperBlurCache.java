@@ -88,7 +88,7 @@ public final class WallpaperBlurCache {
                         }
                     }
                 }
-            } catch (SecurityException | RuntimeException | OutOfMemoryError ignored) {
+            } catch (RuntimeException | OutOfMemoryError ignored) {
                 blurred = null;
             } finally {
                 if (blurred != null) {

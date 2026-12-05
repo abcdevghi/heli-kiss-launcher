@@ -134,11 +134,6 @@ public class TagDummyResult extends Result<TagDummyPojo> {
     }
 
     @Override
-    public boolean supportsOpenSesame() {
-        return false;
-    }
-
-    @Override
     protected boolean isAllowedAsFavorite() {
         return true;
     }

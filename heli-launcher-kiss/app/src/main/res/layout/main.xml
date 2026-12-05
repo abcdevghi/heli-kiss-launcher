@@ -53,20 +53,11 @@
             android:layout_height="match_parent"
             android:layout_gravity="top|center_horizontal"
             android:cacheColorHint="@android:color/transparent"
-            android:clipChildren="false"
-            android:clipToPadding="false"
             android:divider="?attr/dividerDrawable"
             android:dividerHeight="1dp"
             android:stackFromBottom="true"
             android:transcriptMode="alwaysScroll"
             tools:listitem="@layout/item_app" />
-
-        <fr.neamar.kiss.ui.CurvedContextMenuOverlay
-            android:id="@+id/curvedContextMenu"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:elevation="10dp"
-            android:visibility="gone" />
 
         <fr.neamar.kiss.ui.BottomPullEffectView
             android:id="@+id/listEdgeEffect"
@@ -233,12 +224,5 @@
         android:layout_margin="10dp"
         android:visibility="gone"
         tools:ignore="DuplicateIncludedIds" />
-
-    <fr.neamar.kiss.ui.OpenSesameOverlay
-        android:id="@+id/openSesameOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:elevation="24dp"
-        android:visibility="gone" />
 
 </fr.neamar.kiss.ui.WallpaperClearLayout>

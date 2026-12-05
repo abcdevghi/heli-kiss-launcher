@@ -148,21 +148,25 @@ public class AppResult extends ResultWithTags<AppPojo> {
                     return view;
                 }
                 ShortcutsResult item = (ShortcutsResult) entry;
-                String label = item.pojo.getName();
-                ((TextView) view.findViewById(android.R.id.text1)).setText(label);
+                ((TextView) view.findViewById(android.R.id.text1)).setText(item.pojo.getMenuName());
                 item.setAsyncDrawable(view.findViewById(android.R.id.icon));
 
-                boolean pinned = item.pojo.isPinned();
-                if (canPin && (pinned || item.pojo.isOreoShortcut())) {
-                    pinButton.setImageResource(pinned ? R.drawable.ic_shortcut_unpin : R.drawable.ic_shortcut_pin);
-                    pinButton.setContentDescription(context.getString(pinned ? R.string.menu_shortcut_remove : R.string.menu_shortcut_pin));
+                // The menu stays open, so the row tracks the pin state itself
+                boolean[] pinned = {item.pojo.isPinned()};
+                if (canPin && (pinned[0] || item.pojo.isOreoShortcut())) {
+                    showPinState(context, pinButton, pinned[0]);
                     pinButton.setOnClickListener(v -> {
-                        boolean done = pinned ? dataHandler.unpinShortcut(item.pojo) : dataHandler.pinShortcut(item.pojo);
-                        if (done) {
+                        if (pinned[0] ? dataHandler.unpinShortcut(item.pojo) : dataHandler.pinShortcut(item.pojo)) {
+                            pinned[0] = !pinned[0];
                             // Pinning is what makes a shortcut searchable, say so
-                            Toast.makeText(context, context.getString(pinned ? R.string.shortcut_unpinned : R.string.shortcut_pinned, label), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, context.getString(pinned[0] ? R.string.shortcut_pinned : R.string.shortcut_unpinned, item.pojo.getName()), Toast.LENGTH_SHORT).show();
+                            if (item.pojo.isOreoShortcut()) {
+                                showPinState(context, pinButton, pinned[0]);
+                            } else {
+                                // A removed legacy shortcut can't be pinned back
+                                pinButton.setVisibility(View.GONE);
+                            }
                         }
-                        menu.dismiss();
                     });
                 } else {
                     pinButton.setVisibility(View.GONE);
@@ -189,6 +193,11 @@ public class AppResult extends ResultWithTags<AppPojo> {
         // Long menus scroll: start from the bottom, where the best shortcuts are
         menu.getContentView().post(() -> ((ScrollView) menu.getContentView()).fullScroll(View.FOCUS_DOWN));
         return menu;
+    }
+
+    private static void showPinState(Context context, ImageButton pinButton, boolean pinned) {
+        pinButton.setImageResource(pinned ? R.drawable.ic_shortcut_unpin : R.drawable.ic_shortcut_pin);
+        pinButton.setContentDescription(context.getString(pinned ? R.string.menu_shortcut_remove : R.string.menu_shortcut_pin));
     }
 
     private static int getShortcutGroup(ShortcutPojo shortcut) {
@@ -274,7 +283,22 @@ public class AppResult extends ResultWithTags<AppPojo> {
         }
         adapter.add(new ListPopup.Item(context, R.string.menu_app_store));
 
-        if (canUninstall(context)) {
+        boolean uninstallDisabled = pojo.isDisabled();
+        if (!uninstallDisabled) {
+            // app installed under /system can't be uninstalled
+            ApplicationInfo ai = PackageManagerUtils.getApplicationInfo(context, this.pojo.packageName, this.pojo.userHandle);
+            // Need to AND the flags with SYSTEM:
+            uninstallDisabled = ai != null && (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+        }
+
+        if (!uninstallDisabled) {
+            UserManager userManager = ContextCompat.getSystemService(context, UserManager.class);
+            Bundle restrictions = userManager.getUserRestrictions(pojo.userHandle.getRealHandle());
+            uninstallDisabled = restrictions.getBoolean(UserManager.DISALLOW_APPS_CONTROL, false)
+                    || restrictions.getBoolean(UserManager.DISALLOW_UNINSTALL_APPS, false);
+        }
+
+        if (!uninstallDisabled) {
             adapter.add(new ListPopup.Item(context, R.string.menu_app_uninstall));
         }
 
@@ -397,10 +421,6 @@ public class AppResult extends ResultWithTags<AppPojo> {
     /**
      * Open an activity displaying details regarding the current package
      */
-    public void openAppDetails(@NonNull Context context) {
-        launchAppDetails(context);
-    }
-
     private void launchAppDetails(Context context) {
         LauncherApps launcher = ContextCompat.getSystemService(context, LauncherApps.class);
         assert launcher != null;
@@ -431,32 +451,9 @@ public class AppResult extends ResultWithTags<AppPojo> {
         Toast.makeText(context, String.format(msg, pojo.getName()), Toast.LENGTH_SHORT).show();
     }
 
-    public boolean canUninstall(@NonNull Context context) {
-        if (pojo.isDisabled()) {
-            return false;
-        }
-        ApplicationInfo ai = PackageManagerUtils.getApplicationInfo(context, this.pojo.packageName, this.pojo.userHandle);
-        if (ai != null && (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0) {
-            return false;
-        }
-        UserManager userManager = ContextCompat.getSystemService(context, UserManager.class);
-        if (userManager != null) {
-            Bundle restrictions = userManager.getUserRestrictions(pojo.userHandle.getRealHandle());
-            if (restrictions.getBoolean(UserManager.DISALLOW_APPS_CONTROL, false)
-                    || restrictions.getBoolean(UserManager.DISALLOW_UNINSTALL_APPS, false)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     /**
      * Open an activity to uninstall the current package
      */
-    public void openUninstall(@NonNull Context context) {
-        launchUninstall(context);
-    }
-
     private void launchUninstall(Context context) {
         Intent intent = new Intent(Intent.ACTION_DELETE,
                 Uri.fromParts("package", pojo.packageName, null));
@@ -494,9 +491,9 @@ public class AppResult extends ResultWithTags<AppPojo> {
             LauncherApps launcher = ContextCompat.getSystemService(context, LauncherApps.class);
             assert launcher != null;
             Rect sourceBounds = null;
-            Bundle opts = isLaunchAnimationSuppressed() ? createSuppressTransitionBundle(context) : null;
+            Bundle opts = null;
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && v != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 // We're on a modern Android and can display activity animations
                 // If AppResult, find the icon
                 View potentialIcon = v.findViewById(R.id.item_app_icon);
@@ -508,10 +505,8 @@ public class AppResult extends ResultWithTags<AppPojo> {
                 if (potentialIcon != null) {
                     sourceBounds = getViewBounds(potentialIcon);
 
-                    if (opts == null) {
-                        // If we got an icon, we create options to get a nice animation
-                        opts = ActivityOptions.makeClipRevealAnimation(potentialIcon, 0, 0, potentialIcon.getMeasuredWidth(), potentialIcon.getMeasuredHeight()).toBundle();
-                    }
+                    // If we got an icon, we create options to get a nice animation
+                    opts = ActivityOptions.makeClipRevealAnimation(potentialIcon, 0, 0, potentialIcon.getMeasuredWidth(), potentialIcon.getMeasuredHeight()).toBundle();
                 }
             }
 

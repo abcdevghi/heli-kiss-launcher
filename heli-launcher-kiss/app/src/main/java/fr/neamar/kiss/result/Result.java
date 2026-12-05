@@ -1,6 +1,5 @@
 package fr.neamar.kiss.result;
 
-import android.app.ActivityOptions;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -9,7 +8,6 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Spannable;
@@ -64,33 +62,6 @@ public abstract class Result<T extends Pojo> {
 
     private static final String TAG = Result.class.getSimpleName();
     private static final int TAG_RUNNING_TASK = R.id.item_app_icon;
-    private static int suppressLaunchAnimationDepth = 0;
-
-    public static boolean isLaunchAnimationSuppressed() {
-        return suppressLaunchAnimationDepth > 0;
-    }
-
-    public static void withSuppressLaunchAnimation(boolean suppress, @NonNull Runnable action) {
-        if (!suppress) {
-            action.run();
-            return;
-        }
-        suppressLaunchAnimationDepth++;
-        try {
-            action.run();
-        } finally {
-            suppressLaunchAnimationDepth = Math.max(0, suppressLaunchAnimationDepth - 1);
-        }
-    }
-
-    @Nullable
-    public static Bundle createSuppressTransitionBundle(@NonNull Context context) {
-        try {
-            return ActivityOptions.makeCustomAnimation(context, 0, 0).toBundle();
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
 
     /**
      * Current information pojo
@@ -627,40 +598,6 @@ public abstract class Result<T extends Pojo> {
     protected abstract boolean canRemoveFromHistory(Context context);
 
     protected abstract boolean canHaveCustomIcon(Context context, IconPack iconPack);
-
-    public boolean supportsOpenSesame() {
-        return true;
-    }
-
-    public boolean isAllowedAsFavoritePublic() {
-        return isAllowedAsFavorite();
-    }
-
-    public boolean canRemoveFromHistoryPublic(Context context) {
-        return canRemoveFromHistory(context);
-    }
-
-    public boolean isShowingHistoryPublic() {
-        return isShowingHistory();
-    }
-
-    public boolean isFavoritePublic(Context context) {
-        return KissApplication.getApplication(context).getDataHandler().hasFavorite(this.pojo.getFavoriteId());
-    }
-
-    public boolean toggleFavoritePublic(Context context) {
-        if (isFavoritePublic(context)) {
-            launchRemoveFromFavorites(context, pojo);
-            return false;
-        } else {
-            launchAddToFavorites(context, pojo);
-            return true;
-        }
-    }
-
-    public void removeFromResultsAndHistoryPublic(Context context, RecordAdapter parent) {
-        removeFromResultsAndHistory(context, parent);
-    }
 
     public final String getCustomIconId() {
         return pojo.getCustomIconId();

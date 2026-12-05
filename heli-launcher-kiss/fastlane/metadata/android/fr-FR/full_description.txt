@@ -1,0 +1,35 @@
+KISS est un launcher Android léger qui remplace les pages d'icônes par une seule barre de recherche.
+Ouvrez vos applis, appelez vos contacts et cherchez sur le web en tapant quelques lettres. KISS apprend ce que vous utilisez et place vos résultats les plus utilisés en tête.
+
+<b>Léger et rapide</b>
+KISS pèse environ 2 Mo et consomme très peu de RAM et de batterie. Il redonne vie aux téléphones anciens ou d'entrée de gamme, et garde les nouveaux rapides.
+
+<b>Respectueux de votre vie privée</b>
+KISS n'a pas la permission d'accéder à Internet : il ne peut pas se connecter, et vos données ne quittent jamais votre appareil. Pas de publicité, pas de pistage, pas de compte, rien à payer.
+
+<b>Tout trouver en quelques lettres</b>
+• Recherche approximative : « ff » trouve Firefox
+• Applis, contacts, raccourcis d'applis et paramètres de l'appareil, dans une seule liste
+• Appelez un contact directement depuis les résultats
+• Calculatrice intégrée, et recherche web avec le moteur de votre choix
+• Étiquetez et renommez vos applis pour les retrouver à votre façon
+
+<b>Moins de défilement, plus d'efficacité</b>
+Votre écran d'accueil affiche votre fond d'écran et vos widgets, pas un mur d'icônes. Rien à parcourir : vous ouvrez ce que vous cherchiez, puis vous posez votre téléphone.
+
+<b>Minimaliste, à votre façon</b>
+• Barre de favoris et historique récent, triés selon votre usage
+• Gestes et double appui pour verrouiller
+• Thèmes clair, sombre, transparent et AMOLED, couleurs personnalisées, packs d'icônes
+• Masquez les applis que vous n'utilisez jamais
+• Facile à utiliser d'une seule main
+
+<b>Donnez-lui une semaine</b>
+KISS n'est pas une grille d'icônes, et il déroute un peu au début. Persévérez : 93 % des personnes qui utilisent KISS pendant une semaine l'utilisent encore trois ans plus tard.
+« Sa principale force réside dans sa puissante fonction de recherche. » (How-To Geek)
+
+KISS est un logiciel libre (GPLv3+) : chacun peut l'utiliser, l'étudier, le modifier et le partager.
+<a href="https://github.com/Neamar/KISS">Code source sur GitHub</a>
+<a href="https://help.kisslauncher.com">Aide, astuces et exemples de configuration</a>
+
+Cette application utilise l'API d'accessibilité d'Android uniquement pour la fonction facultative « double appui pour verrouiller ». Aucune donnée n'est consultée ni stockée au cours de ce processus.

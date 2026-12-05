@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import fr.neamar.kiss.MainActivity;
-import fr.neamar.kiss.result.Result;
 
 public class ForwarderManager extends Forwarder {
     private final Widgets widgetsForwarder;
@@ -23,7 +22,6 @@ public class ForwarderManager extends Forwarder {
     private final OreoShortcuts shortcutsForwarder;
     private final TagsMenu tagsMenu;
     private final Notification notificationForwarder;
-    private final MotionTweaks motionTweaks;
 
     public ForwarderManager(MainActivity mainActivity) {
         super(mainActivity);
@@ -36,7 +34,6 @@ public class ForwarderManager extends Forwarder {
         this.shortcutsForwarder = new OreoShortcuts(mainActivity);
         this.notificationForwarder = new Notification(mainActivity);
         this.tagsMenu = new TagsMenu(mainActivity);
-        this.motionTweaks = new MotionTweaks(mainActivity);
     }
 
     public void onCreate() {
@@ -57,7 +54,6 @@ public class ForwarderManager extends Forwarder {
         experienceTweaks.onCreate();
         shortcutsForwarder.onCreate();
         tagsMenu.onCreate();
-        motionTweaks.onCreate();
     }
 
     public void onStart() {
@@ -68,11 +64,9 @@ public class ForwarderManager extends Forwarder {
         experienceTweaks.onResume();
         notificationForwarder.onResume();
         tagsMenu.onResume();
-        motionTweaks.onResume();
     }
 
     public void onPause() {
-        motionTweaks.onPause();
         experienceTweaks.onPause();
         notificationForwarder.onPause();
     }
@@ -81,7 +75,6 @@ public class ForwarderManager extends Forwarder {
     }
 
     public void onDestroy() {
-        motionTweaks.onDestroy();
         widgetsForwarder.onDestroy();
     }
 
@@ -117,31 +110,6 @@ public class ForwarderManager extends Forwarder {
 
     public void onDisplayKissBar(boolean display) {
         experienceTweaks.onDisplayKissBar(display);
-        motionTweaks.onDisplayKissBar(display);
-    }
-
-    public void onItemClick(int position, View v) {
-        motionTweaks.onItemClick(position, v);
-    }
-
-    public boolean onItemLongClick(int position, View v) {
-        return motionTweaks.onItemLongClick(position, v);
-    }
-
-    public void onFavoriteClick(@NonNull View v, @NonNull Result<?> result) {
-        motionTweaks.onFavoriteClick(v, result);
-    }
-
-    public boolean handleBackPressed() {
-        return motionTweaks.handleBackPressed();
-    }
-
-    public boolean tryAnimatedExit(@NonNull Runnable onFinish) {
-        return motionTweaks.tryAnimatedExit(onFinish);
-    }
-
-    public boolean dispatchTouchEvent(@NonNull MotionEvent ev) {
-        return motionTweaks.dispatchTouchEvent(ev);
     }
 
     public boolean onMenuButtonClicked(View menuButton) {

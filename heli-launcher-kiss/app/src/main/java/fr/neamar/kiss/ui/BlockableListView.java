@@ -54,10 +54,6 @@ public class BlockableListView extends ListView {
         this.touchEventsBlocked = false;
     }
 
-    protected boolean isTouchEventsBlocked() {
-        return this.touchEventsBlocked;
-    }
-
     /**
      * Run once no finger is on the list. Changing the data while a finger is down cancels a long press,
      * which then turns into a click on release, and drops a pending click.

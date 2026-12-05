@@ -192,11 +192,7 @@ public class SearchResult extends Result<SearchPojo> {
                 if (intent != null) {
                     setSourceBounds(intent, v);
                     try {
-                        if (isLaunchAnimationSuppressed()) {
-                            context.startActivity(intent, createSuppressTransitionBundle(context));
-                        } else {
-                            context.startActivity(intent);
-                        }
+                        context.startActivity(intent);
                     } catch (ActivityNotFoundException e) {
                         Log.w(TAG, "Unable to launch activity for " + pojo.type + "(query=" + pojo.query + ", url=" + pojo.url + ")");
                     }
@@ -259,11 +255,6 @@ public class SearchResult extends Result<SearchPojo> {
         }
 
         return super.popupMenuClickHandler(context, parent, stringId, parentView);
-    }
-
-    @Override
-    public boolean supportsOpenSesame() {
-        return pojo.type != SearchPojoType.CALCULATOR_QUERY;
     }
 
     @Override

@@ -83,11 +83,7 @@ public class SettingsResult extends Result<SettingPojo> {
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
         try {
-            if (isLaunchAnimationSuppressed()) {
-                context.startActivity(intent, createSuppressTransitionBundle(context));
-            } else {
-                context.startActivity(intent);
-            }
+            context.startActivity(intent);
         } catch (ActivityNotFoundException e) {
             Log.w(TAG, "Unable to launch activity", e);
             Toast.makeText(context, R.string.application_not_found, Toast.LENGTH_LONG).show();

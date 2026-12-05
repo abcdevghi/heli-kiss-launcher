@@ -11,6 +11,7 @@ import android.graphics.Canvas;
 import android.net.Uri;
 import android.provider.ContactsContract;
 import android.util.Pair;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -289,7 +290,8 @@ public class Favorites extends Forwarder {
     }
 
     private void onClick(View v, Result<?> result) {
-        mainActivity.onFavoriteClick(v, result);
+        result.fastLaunch(mainActivity, v);
+        v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
     }
 
     private boolean onLongClick(View v, Result<?> result) {

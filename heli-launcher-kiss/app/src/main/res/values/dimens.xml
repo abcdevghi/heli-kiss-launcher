@@ -51,6 +51,7 @@
     <dimen name="result_margin_right">10dp</dimen>
     <dimen name="result_margin_top">2dp</dimen>
     <dimen name="result_margin_bottom">2dp</dimen>
+    <dimen name="result_separator_margin">12dp</dimen>
 
 
     <dimen name="color_swatch_small">60dp</dimen>
@@ -72,5 +73,4 @@
     <dimen name="large_favorite_height">68dp</dimen>
 
     <dimen name="popup_title">12sp</dimen>
-    <dimen name="open_sesame_card_corner_radius">18dp</dimen>
 </resources>

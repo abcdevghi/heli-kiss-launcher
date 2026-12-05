@@ -1,0 +1,5 @@
+source 'https://rubygems.org'
+
+# Same Jekyll and plugin versions as GitHub Pages, which builds this site
+gem 'github-pages', group: :jekyll_plugins
+gem 'webrick'

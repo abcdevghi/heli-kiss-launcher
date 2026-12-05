@@ -26,18 +26,24 @@ import static org.junit.Assume.assumeTrue;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.LauncherApps;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.os.Build;
+import android.os.Process;
 
+import androidx.lifecycle.Lifecycle;
 import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.filters.LargeTest;
+import androidx.test.platform.app.InstrumentationRegistry;
 
 import org.junit.Test;
 
 import java.util.Collections;
+import java.util.concurrent.atomic.AtomicReference;
 
+import fr.neamar.kiss.CustomIconDialog;
 import fr.neamar.kiss.KissApplication;
 import fr.neamar.kiss.MainActivity;
 import fr.neamar.kiss.R;
@@ -116,7 +122,7 @@ public class MainActivityTest extends AbstractMainActivityTest {
             String appName = context.getString(R.string.app_name);
             search(appName);
             // Unpinned shortcuts are not searchable, they are listed in the menu of their app
-            onView(withText(appName + ": Test shortcut")).check(doesNotExist());
+            onView(withText("Test shortcut")).check(doesNotExist());
             // Long press shows the shortcuts, with the usual app menu behind "App options"
             onView(allOf(withId(R.id.item_app_name), withText(appName))).perform(longClick());
             onView(withText("Test shortcut")).inRoot(isPlatformPopup()).check(matches(isDisplayed()));
@@ -124,6 +130,44 @@ public class MainActivityTest extends AbstractMainActivityTest {
             onView(withText(R.string.menu_app_details)).inRoot(isPlatformPopup()).check(matches(isDisplayed()));
         } finally {
             // Providers outlive the test: don't leave KISS and its shortcut in them
+            shortcutManager.removeAllDynamicShortcuts();
+            PreferenceManager.getDefaultSharedPreferences(context).edit().remove("excluded-apps").commit();
+            scenario.onActivity(activity -> KissApplication.getApplication(activity).getDataHandler().reload(ProviderName.APPS, ProviderName.SHORTCUTS));
+        }
+    }
+
+    @Test
+    public void testPinnedShortcutUsesLongLabel() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O);
+        Context context = ApplicationProvider.getApplicationContext();
+        ShortcutManager shortcutManager = context.getSystemService(ShortcutManager.class);
+        LauncherApps launcherApps = context.getSystemService(LauncherApps.class);
+        shortcutManager.setDynamicShortcuts(Collections.singletonList(new ShortcutInfo.Builder(context, "test")
+                .setShortLabel("Qwz")
+                .setLongLabel("Test long label")
+                .setIntent(new Intent(Intent.ACTION_MAIN, null, context, MainActivity.class))
+                .build()));
+        // KISS is the default launcher in tests, it can pin
+        launcherApps.pinShortcuts(context.getPackageName(), Collections.singletonList("test"), Process.myUserHandle());
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putStringSet("excluded-apps", Collections.emptySet()).commit();
+        try {
+            scenario.onActivity(activity -> KissApplication.getApplication(activity).getDataHandler().reload(ProviderName.APPS, ProviderName.SHORTCUTS));
+            // Search results show the long label, which is searchable
+            search("long label");
+            onView(allOf(withId(R.id.item_app_name), withText("Test long label"))).check(matches(isDisplayed()));
+            // The short label is searchable too
+            onView(withId(R.id.clearButton)).perform(click());
+            search("Qwz");
+            onView(allOf(withId(R.id.item_app_name), withText("Test long label"))).check(matches(isDisplayed()));
+            // The menu of the app shows the short label
+            onView(withId(R.id.clearButton)).perform(click());
+            String appName = context.getString(R.string.app_name);
+            search(appName);
+            onView(allOf(withId(R.id.item_app_name), withText(appName))).perform(longClick());
+            onView(withText("Qwz")).inRoot(isPlatformPopup()).check(matches(isDisplayed()));
+            pressBack();
+        } finally {
+            launcherApps.pinShortcuts(context.getPackageName(), Collections.emptyList(), Process.myUserHandle());
             shortcutManager.removeAllDynamicShortcuts();
             PreferenceManager.getDefaultSharedPreferences(context).edit().remove("excluded-apps").commit();
             scenario.onActivity(activity -> KissApplication.getApplication(activity).getDataHandler().reload(ProviderName.APPS, ProviderName.SHORTCUTS));
@@ -221,5 +265,14 @@ public class MainActivityTest extends AbstractMainActivityTest {
         onView(withId(R.id.whiteLauncherButton)).perform(click());
 
         onView(withId(R.id.searchEditText)).check(matches(withText("")));
+    }
+
+    // A popup click can be handled after the activity was destroyed (#2863)
+    @Test
+    public void testCustomIconDialogAfterDestroyDoesNotCrash() {
+        AtomicReference<MainActivity> destroyed = new AtomicReference<>();
+        scenario.onActivity(destroyed::set);
+        scenario.moveToState(Lifecycle.State.DESTROYED);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> destroyed.get().showDialog(new CustomIconDialog()));
     }
 }

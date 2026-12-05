@@ -1,0 +1,35 @@
+KISS es un launcher ligero para Android que reemplaza las páginas de iconos por una sola barra de búsqueda.
+Abre apps, llama a tus contactos y busca en la web escribiendo unas pocas letras. KISS aprende lo que usas y coloca tus resultados más frecuentes en primer lugar.
+
+<b>Ligero y rápido</b>
+KISS ocupa alrededor de 2 MB y apenas usa RAM o batería. Devuelve la vida a los teléfonos antiguos o de gama baja, y mantiene rápidos los nuevos.
+
+<b>Privacidad por diseño</b>
+KISS no tiene permiso para acceder a Internet: no puede conectarse y tus datos nunca salen de tu dispositivo. Sin anuncios, sin rastreo, sin cuentas y sin nada que pagar.
+
+<b>Encuentra todo con unas pocas letras</b>
+• Búsqueda aproximada: «ff» encuentra Firefox
+• Apps, contactos, accesos directos de apps y ajustes del dispositivo, todo en una sola lista
+• Llama a un contacto directamente desde los resultados
+• Calculadora integrada y búsqueda web con el buscador que elijas
+• Pon etiquetas y cambia el nombre de tus apps para encontrarlas a tu manera
+
+<b>Menos desplazamiento, más eficacia</b>
+Tu pantalla de inicio muestra tu fondo de pantalla y tus widgets, no un muro de iconos. Sin nada que recorrer, abres lo que buscabas y dejas el teléfono.
+
+<b>Minimalista, a tu manera</b>
+• Barra de favoritos e historial reciente, ordenados según cómo usas tu teléfono
+• Gestos y tocar dos veces para bloquear
+• Temas claro, oscuro, transparente y AMOLED, colores personalizados, paquetes de iconos
+• Oculta las apps que nunca usas
+• Fácil de usar con una sola mano
+
+<b>Dale una semana</b>
+KISS no es una cuadrícula de iconos y al principio se siente diferente. Dale una oportunidad: el 93 % de las personas que usan KISS durante una semana lo siguen usando tres años después.
+«La barra de búsquedas es la herramienta más poderosa de KISS Launcher» (Xataka Android)
+
+KISS es software libre (GPLv3+): cualquiera puede usarlo, estudiarlo, modificarlo y compartirlo.
+<a href="https://github.com/Neamar/KISS">Código fuente en GitHub</a>
+<a href="https://help.kisslauncher.com">Ayuda, consejos y ejemplos de configuración (en inglés)</a>
+
+Esta aplicación usa la API de accesibilidad de Android solo para la función opcional «tocar dos veces para bloquear». No se accede a ningún dato ni se almacena nada en el proceso.

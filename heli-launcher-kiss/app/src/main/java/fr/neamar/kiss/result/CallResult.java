@@ -41,22 +41,14 @@ public abstract class CallResult<T extends Pojo> extends Result<T> {
         }
 
         // Pre-android 23, or we already have permission
-        if (isLaunchAnimationSuppressed()) {
-            context.startActivity(phoneIntent, createSuppressTransitionBundle(context));
-        } else {
-            context.startActivity(phoneIntent);
-        }
+        context.startActivity(phoneIntent);
     }
 
     protected void launchMessaging(Context context, View v, String phone) {
         Intent messageIntent = new Intent(Intent.ACTION_SENDTO, Uri.parse("sms:" + Uri.encode(phone)));
         setSourceBounds(messageIntent, v);
         messageIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (isLaunchAnimationSuppressed()) {
-            context.startActivity(messageIntent, createSuppressTransitionBundle(context));
-        } else {
-            context.startActivity(messageIntent);
-        }
+        context.startActivity(messageIntent);
     }
 
 }

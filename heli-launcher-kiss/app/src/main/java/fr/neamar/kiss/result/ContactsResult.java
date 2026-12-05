@@ -381,11 +381,7 @@ public class ContactsResult extends CallResult<ContactsPojo> {
         Intent intent = MimeTypeUtils.getRegisteredIntentByMimeType(context, contactData.getMimeType(), contactData.getId(), contactData.getIdentifier());
         if (intent != null) {
             setSourceBounds(intent, view);
-            if (isLaunchAnimationSuppressed()) {
-                context.startActivity(intent, createSuppressTransitionBundle(context));
-            } else {
-                context.startActivity(intent);
-            }
+            context.startActivity(intent);
         }
     }
 

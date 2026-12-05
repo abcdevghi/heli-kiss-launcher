@@ -1,0 +1,4 @@
+* Nueva opción de clasificación para el historial: accesos frecuentes en las últimas 36 horas, modo "adaptado al usuario" (@krishneshg)
+* Pequeñas mejoras en la acción de arrastrar y soltar favoritos (aún necesita algo de cuidado)
+* La configuración de KISS debería de abrirse mucho más rápido ahora
+* Mejoras en los puntos de notificación (ignora las notificaciones continuas) (@marunjar)

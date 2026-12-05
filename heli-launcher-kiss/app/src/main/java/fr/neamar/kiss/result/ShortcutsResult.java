@@ -169,11 +169,7 @@ public class ShortcutsResult extends ResultWithTags<ShortcutPojo> {
             try {
                 Intent intent = Intent.parseUri(pojo.intentUri, 0);
                 setSourceBounds(intent, v);
-                if (isLaunchAnimationSuppressed()) {
-                    context.startActivity(intent, createSuppressTransitionBundle(context));
-                } else {
-                    context.startActivity(intent);
-                }
+                context.startActivity(intent);
             } catch (Exception e) {
                 // Application was just removed?
                 Toast.makeText(context, R.string.application_not_found, Toast.LENGTH_LONG).show();
@@ -195,10 +191,7 @@ public class ShortcutsResult extends ResultWithTags<ShortcutPojo> {
             ShortcutInfo shortcutInfo = getShortCut(context);
             if (shortcutInfo != null) {
                 try {
-                    launcherApps.startShortcut(
-                            shortcutInfo,
-                            v != null ? v.getClipBounds() : null,
-                            isLaunchAnimationSuppressed() ? createSuppressTransitionBundle(context) : null);
+                    launcherApps.startShortcut(shortcutInfo, v.getClipBounds(), null);
                     return;
                 } catch (ActivityNotFoundException | IllegalStateException e) {
                     Log.w(TAG, "Unable to launch shortcut " + pojo.getName(), e);

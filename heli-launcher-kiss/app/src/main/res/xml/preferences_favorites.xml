@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:title="@string/title_favorites_tags">
+    <PreferenceCategory app:title="@string/title_favorites">
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="enable-favorites-bar"
+            app:summaryOff="@string/enable_favorites_bar_summary_off"
+            app:summaryOn="@string/enable_favorites_bar_summary_on"
+            app:title="@string/enable_favorites_bar">
+            <extra
+                android:name="restart"
+                android:value="launcher" />
+        </SwitchPreference>
+        <ListPreference
+            app:defaultValue="medium"
+            app:dependency="enable-favorites-bar"
+            app:entries="@array/favoritesBarSizeEntries"
+            app:entryValues="@array/favoritesBarSizeValues"
+            app:key="favorites-bar-size"
+            app:title="@string/favorites_bar_size"
+            app:useSimpleSummaryProvider="true">
+            <extra
+                android:name="restart"
+                android:value="launcher" />
+        </ListPreference>
+        <fr.neamar.kiss.preference.RangeEditTextPreference
+            app:defaultValue="10"
+            app:dependency="enable-favorites-bar"
+            app:key="favorites-per-row"
+            app:minValue="1"
+            app:maxValue="100"
+            app:summary="@string/favorites_per_row_desc"
+            app:title="@string/favorites_per_row">
+            <extra
+                android:name="restart"
+                android:value="launcher" />
+        </fr.neamar.kiss.preference.RangeEditTextPreference>
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="transparent-favorites"
+            app:title="@string/transparent_favorites_bar">
+            <extra
+                android:name="restart"
+                android:value="launcher" />
+        </SwitchPreference>
+        <fr.neamar.kiss.preference.TagsSelectPreference
+            app:defaultValue="@array/favTagsDefault"
+            app:key="pref-fav-tags-list"
+            app:title="@string/pref_fav_tags_select" />
+        <SwitchPreference
+            app:defaultValue="false"
+            app:key="exclude-favorites-apps"
+            app:title="@string/exclude_favorites_apps" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="exclude-favorites-history"
+            app:title="@string/exclude_favorites_history" />
+        <fr.neamar.kiss.preference.DialogShowingPreference
+            app:dialogMessage="@string/reset_favorites_warn"
+            app:key="reset-favorites"
+            app:title="@string/reset_favorites_name" />
+    </PreferenceCategory>
+    <PreferenceCategory app:title="@string/tags_category">
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="tags-visible"
+            app:title="@string/tags_visible" />
+        <ListPreference
+            app:defaultValue="default"
+            app:entries="@array/taggedResultSortModeEntries"
+            app:entryValues="@array/taggedResultSortModeValues"
+            app:key="tagged-result-sort-mode"
+            app:useSimpleSummaryProvider="true"
+            app:title="@string/tagged_result_sort_mode_name" />
+        <Preference
+            app:fragment="fr.neamar.kiss.settings.TagsMenuSettingsFragment"
+            app:key="customize-tags-menu"
+            app:title="@string/screen_toggle_tags" />
+    </PreferenceCategory>
+</PreferenceScreen>

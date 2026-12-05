@@ -259,8 +259,11 @@ public class MainActivity extends AppCompatActivity implements QueryInterface, K
         this.adapter = new RecordAdapter(this, new ArrayList<>());
         this.list.setAdapter(this.adapter);
 
-        this.list.setOnItemClickListener((parent, v, position, id) -> forwarderManager.onItemClick(position, v));
-        this.list.setOnItemLongClickListener((parent, v, pos, id) -> forwarderManager.onItemLongClick(pos, v));
+        this.list.setOnItemClickListener((parent, v, position, id) -> adapter.onClick(position, v));
+        this.list.setOnItemLongClickListener((parent, v, pos, id) -> {
+            adapter.onLongClick(pos, v);
+            return true;
+        });
 
         // Clear text content when touching the cross button
         clearButton.setOnClickListener(v -> clearSearchText());
@@ -535,19 +538,7 @@ public class MainActivity extends AppCompatActivity implements QueryInterface, K
         searchEditText.setCursorVisible(false);
     }
 
-    public void onFavoriteClick(@NonNull View v, @NonNull Result<?> result) {
-        if (forwarderManager != null) {
-            forwarderManager.onFavoriteClick(v, result);
-        } else {
-            result.fastLaunch(this, v);
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        }
-    }
-
     private void handleOnBackPressed() {
-        if (forwarderManager != null && forwarderManager.handleBackPressed()) {
-            return;
-        }
         if (mPopup != null) {
             mPopup.dismiss();
         } else if (isViewingAllApps()) {
@@ -560,9 +551,7 @@ public class MainActivity extends AppCompatActivity implements QueryInterface, K
             clearSearchText();
         } else {
             // close activity only when not default launcher and searchEditText is empty
-            if (forwarderManager == null || !forwarderManager.tryAnimatedExit(this::finish)) {
-                finish();
-            }
+            finish();
         }
     }
 
@@ -670,9 +659,6 @@ public class MainActivity extends AppCompatActivity implements QueryInterface, K
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (forwarderManager != null && forwarderManager.dispatchTouchEvent(ev)) {
-            return true;
-        }
         if (ev.getAction() == MotionEvent.ACTION_DOWN) {
             hideKeyboardTouchStart = null;
             View v = getCurrentFocus();
@@ -691,6 +677,16 @@ public class MainActivity extends AppCompatActivity implements QueryInterface, K
                 && PointF.length(ev.getRawX() - hideKeyboardTouchStart.x, ev.getRawY() - hideKeyboardTouchStart.y) > ViewConfiguration.get(this).getScaledTouchSlop()) {
             hideKeyboardTouchStart = null;
             hideKeyboard();
+        } else if (ev.getAction() == MotionEvent.ACTION_UP && hideKeyboardTouchStart != null) {
+            hideKeyboardTouchStart = null;
+            // A tap hides the keyboard on release, a long press keeps it so its popup stays anchored.
+            // Taps on the search bar buttons (clear, menu, launcher) keep it too, as clearing is followed by typing
+            Rect searchBar = new Rect();
+            findViewById(R.id.searchEditLayout).getGlobalVisibleRect(searchBar);
+            if (ev.getEventTime() - ev.getDownTime() < ViewConfiguration.getLongPressTimeout()
+                    && !searchBar.contains((int) ev.getRawX(), (int) ev.getRawY())) {
+                hideKeyboard();
+            }
         }
         if (mPopup != null && ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
             dismissPopup();
@@ -967,6 +963,10 @@ public class MainActivity extends AppCompatActivity implements QueryInterface, K
 
     @Override
     public void showDialog(DialogFragment dialog) {
+        // A popup click can be handled after the activity was stopped or destroyed (#2863)
+        if (getSupportFragmentManager().isStateSaved()) {
+            return;
+        }
         final View resultLayout = findViewById(R.id.resultLayout);
         if (dialog instanceof CustomIconDialog) {
             // We assume the mResultLayout was visible
