@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:title="@string/title_animations">
+
+    <PreferenceCategory app:title="@string/pref_category_motion_effects">
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="carousel-arc"
+            app:summary="@string/carousel_arc_summary"
+            app:title="@string/carousel_arc_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="carousel-depth-effects"
+            app:summary="@string/carousel_depth_effects_summary"
+            app:title="@string/carousel_depth_effects_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="tilt-sway-overshoot"
+            app:summary="@string/tilt_sway_overshoot_summary"
+            app:title="@string/tilt_sway_overshoot_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="tactile-scroll-snapping"
+            app:summary="@string/tactile_scroll_snapping_summary"
+            app:title="@string/tactile_scroll_snapping_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="launch-entrance-anim"
+            app:summary="@string/launch_entrance_anim_summary"
+            app:title="@string/launch_entrance_anim_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="open-sesame"
+            app:summary="@string/open_sesame_summary"
+            app:title="@string/open_sesame_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="curved-context-menu"
+            app:summary="@string/curved_context_menu_summary"
+            app:title="@string/curved_context_menu_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="swipe-to-dismiss"
+            app:summary="@string/swipe_to_dismiss_summary"
+            app:title="@string/swipe_to_dismiss_title" />
+        <SwitchPreference
+            app:defaultValue="true"
+            app:key="show-scrollbar"
+            app:summary="@string/show_scrollbar_summary"
+            app:title="@string/show_scrollbar_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_category_wallpaper_blur">
+        <SwitchPreference
+            app:defaultValue="false"
+            app:key="wallpaper-blur"
+            app:summary="@string/wallpaper_blur_summary"
+            app:title="@string/wallpaper_blur_title">
+            <extra
+                android:name="restart"
+                android:value="launcher" />
+        </SwitchPreference>
+        <SwitchPreference
+            app:defaultValue="false"
+            app:key="wallpaper-dim-overlay"
+            app:summary="@string/wallpaper_dim_overlay_summary"
+            app:title="@string/wallpaper_dim_overlay_title">
+            <extra
+                android:name="restart"
+                android:value="launcher" />
+        </SwitchPreference>
+    </PreferenceCategory>
+
+</PreferenceScreen>

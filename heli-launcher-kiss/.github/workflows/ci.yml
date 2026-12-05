@@ -1,0 +1,95 @@
+name: App testing
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref || github.sha }}
+  cancel-in-progress: ${{ !contains(github.ref, 'master') }}
+
+jobs:
+  test:
+    name: Run Unit Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      # Caches per job, so the instrumented job keeps the test runner dependencies only it downloads
+      - name: set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Lint code
+        run: bash ./gradlew lint --stacktrace
+      - name: Unit tests
+        run: bash ./gradlew testDebugUnitTest --stacktrace
+  instrumented:
+    name: Run Instrumented Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      # Caches per job, so the instrumented job keeps the test runner dependencies only it downloads
+      - name: set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instrumented tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          # Each script line runs in its own shell: logcat must be started on the same line as the tests
+          script: mkdir -p app/build && (adb logcat -v time > app/build/logcat.txt 2>&1 &) && bash ./gradlew connectedDebugAndroidTest --stacktrace
+      - name: Upload test report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          # One per attempt: a rerun would otherwise replace the report of the failed attempt
+          name: instrumented-tests-report-${{ github.run_attempt }}
+          path: |
+            app/build/reports/androidTests/connected/debug/
+            app/build/logcat.txt
+  apk:
+    name: Generate APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 21
+      # Caches per job, so the instrumented job keeps the test runner dependencies only it downloads
+      - name: set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+      - name: Build APKs
+        run: bash ./gradlew assembleDebug assembleRelease assembleDebugAndroidTest --stacktrace
+      - name: Upload debug APK
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          archive: false
+      - name: Upload release APK
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          archive: false
